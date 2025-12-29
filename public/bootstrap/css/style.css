@@ -1,0 +1,95 @@
+@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@300&display=swap');
+
+*{
+    font-family: 'Open Sans',sans-serif;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.textes{
+    color: #198754;
+}
+
+:root{
+    --grey:#F1F0F6;
+    --dark-grey:#8D8D8D;
+    --light:#fff;
+    --dark:#000;
+    --green:#81D43A;
+    --light-green:#E3FFCB;
+    --blue:#6B8E23 ;
+    --light-blue:#D0E4FF;
+    --dark-blue:#0C5FCD;
+    --red:#FC3B56;
+}
+
+html{
+    overflow-x: auto;
+}
+
+body{
+    background: var(--grey);
+}
+
+
+
+ body {
+            background: #f8f9fa;
+            font-family: "Segoe UI", sans-serif;
+        }
+        .sidebar {
+            min-height: 100vh;
+            background: #fff;
+            border-right: 1px solid #ddd;
+            padding-top: 1rem;
+        }
+        .sidebar .nav-link {
+            color: #333;
+            font-weight: 500;
+        }
+        .sidebar .nav-link.active {
+            background: #198754;
+            color: #fff;
+            border-radius: 8px;
+        }
+        .card-stat {
+            border-radius: 12px;
+            padding: 1.2rem;
+        }
+        .reservation-item {
+            border-bottom: 1px solid #eee;
+            padding: 10px 0;
+        }
+        .badge-status {
+            font-size: 0.85rem;
+            padding: 6px 10px;
+        }
+        canvas {
+            max-height: 280px;
+        }
+
+
+        .rotate-icon {
+  transition: transform 0.3s ease;
+}
+
+/* Quand le menu est ouvert, Bootstrap ajoute automatiquement .show */
+.collapse.show + .rotate-icon,
+.nav-link[aria-expanded="true"] .rotate-icon {
+  transform: rotate(180deg);
+}
+
+
+.nav-link:hover {
+  background-color: #198754;
+  color: #fff;
+  border-radius: 4px;
+}
+
+.nav-link.active {
+  color: #fff;
+  background-color: #198754;
+  font-weight: bold;
+  border-radius: 4px;
+}
