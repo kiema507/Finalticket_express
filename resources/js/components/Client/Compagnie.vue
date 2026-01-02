@@ -159,7 +159,7 @@
     <!-- CARD 1 : Trajets -->
     <div class="col-12 col-md-4">
       <div class="card h-100 shadow-sm">
-        <div class="card-header fw-bold">
+        <div class="card-header fw-bold bg-success text-white">
           Trajets disponibles
         </div>
           <div class="card-body">
@@ -210,15 +210,15 @@
             <div class="mb-3"   v-if="heuresPourLocalite && heuresPourLocalite.length">
               <label class="form-label fw-semibold"> <i class="fas fa-stopwatch me-2 text-success"></i> Heure</label>
               <!-- Multiselect Heure -->
-            <multiselect
-          
-          v-model="selectedHoraire"
+        
+          <multiselect
+            v-model="selectedHoraire"
             :options="heuresPourLocalite"
             :custom-label="h => h.heure"
             track-by="id_hor"
             placeholder="Sélectionner une heure"
-            @blur="v$.selectedHoraire.$touch()"
           />
+
             <div v-if="this.v$.selectedHoraire.$error">
                     <span v-if="this.v$.selectedHoraire.required.$invalid" class="text-danger">Ce Champ est Obligatoire</span>
                 </div>
@@ -245,7 +245,7 @@
 
 
           <!-- Affichage du prix -->
-          <!-- Champ Prix -->
+        
           <div class="mb-3" v-if="prixSelectionne !== null">
             <label class="form-label fw-semibold">
               <i class="fas fa-money-bill-wave me-2 text-success"></i> Prix
@@ -271,14 +271,14 @@
     </div>
 
     <!-- CARD 2 : Localité -->
-    <div class="col-12 col-md-4">
+    <div class="col-12 col-md-4" v-if="prixSelectionne">
       <div class="card h-100 shadow-sm">
-        <div class="card-header fw-bold">
+        <div class="card-header fw-bold bg-success text-white">
           Information date et passager
         </div>
         <div class="card-body">
 
-           <div class="mb-4">
+           <div class="mb-4" >
             <label class="form-label fw-semibold"> <i class="fas fa-calendar me-2 text-success"></i> Date du voyage</label>
             <input type="date" v-model="selectedDate" class="form-control" @blur="v$.selectedDate.$touch()"   @change="verifierDate" />
               <!-- Message d’erreur côté client -->
@@ -372,9 +372,9 @@
     </div>
 
 <!-- CARD 3 : Mode de paiement -->
-<div class="col-12 col-md-4">
+<div class="col-12 col-md-4" v-if="selectedTypePassager">
   <div class="card h-100 shadow-sm">
-    <div class="card-header fw-bold">
+    <div class="card-header fw-bold bg-success text-white">
       Mode de paiement
     </div>
 
@@ -489,7 +489,7 @@
 
 
         <!-- Modal Footer -->
-        <div class="modal-footer">
+        <div class="modal-footer bg-success">
           <button type="button"
                   class="btn btn-danger"
                   data-bs-dismiss="modal">
@@ -711,29 +711,46 @@ export default {
         .finally(() => { this.loadingTrajets = false; });
     },
     redirectToLogin() { window.location.href = "/auths/login"; },
-onSelectHorLoc(horloc) {
-  if (!horloc) {
-    this.heuresPourLocalite = [];
-    this.selectedHoraire = null;
-    this.selectedTypeVoyage = null;
-    this.selectedHorLocComplet = null;
+
+
+
+async onSelectHorLoc(horLoc) {
+  if (!horLoc || !this.selectedCompany || !this.selectedTrajetInModal) {
+    console.warn('Paramètres manquants', horLoc);
     return;
   }
 
-  this.heuresPourLocalite = this.horlocs
-    .filter(h => h.localite?.id_loc === horloc.localite?.id_loc)
-    .map(h => ({
-      id_hor: h.horaire?.id_hor,
-      heure: h.horaire?.heure || "Non disponible",
-      prix_aller: h.prix_aller,
-      prix_aller_retour: h.prix_aller_retour,
-      horloc: h // on garde tout l’objet si besoin
-    }));
-
   this.selectedHoraire = null;
-  this.selectedTypeVoyage = null;
-  this.selectedHorLocComplet = null;
-},
+  this.heuresPourLocalite = [];
+
+  // ✅ récupération sûre de id_loc
+  const idLoc = horLoc.id_loc || horLoc.localite?.id_loc;
+
+  if (!idLoc) {
+    console.error("id_loc introuvable dans horLoc :", horLoc);
+    return;
+  }
+
+  try {
+    const res = await axios.get('/heures-par-localite', {
+      params: {
+        id_loc: idLoc,                                // ✅ GARANTI
+        id_comp: this.selectedCompany.id_comp,
+        id_trajet: this.selectedTrajetInModal.id_trajet
+      }
+    });
+
+    console.log('Heures reçues:', res.data);
+    this.heuresPourLocalite = res.data || [];
+
+  } catch (e) {
+    console.error('Erreur chargement heures:', e.response?.data || e);
+    this.heuresPourLocalite = [];
+  }
+}
+
+
+,
 
 async verifierDate() {
   if (!this.selectedHoraire) {
@@ -791,24 +808,26 @@ async enregistrerReservation() {
     });
 
     // 3️⃣ Préparer le payload
-    const payload = {
-      id_comp: this.selectedCompany.id_comp,
-      id_trajet: this.selectedTrajetInModal.id_trajet,
-      id_hor_loc: this.selectedHorLoc.id_hor_loc,
-      id_hor: this.selectedHoraire.id_hor,
-      heure: this.selectedHoraire.heure,
-      date_reserv: this.selectedDate,
-      passager_nom: this.selectedTypePassager?.value === "autre" ? this.nom_pass : "Moi",
-      passager_prenom: this.selectedTypePassager?.value === "autre" ? this.prenom_pass : "",
-      passager_tel: this.selectedTypePassager?.value === "autre" ? this.tel_pass : "",
-      passenger_type: this.selectedTypePassager?.value === "autre" ? "autre" : "moi",
-      type_voyage: this.selectedTypeVoyage?.value || "aller",
-      mode_paiement: this.selectedModePaiement?.value,
-      numero_transfert: this.numeroTransfert,
-      code_otp: this.codeOtp,
-      prix: this.prixSelectionne || 0,
-      billet: this.selectedTypeVoyage?.value || "aller",
-    };
+   const payload = {
+  id_comp: this.selectedCompany.id_comp,
+  id_trajet: this.selectedTrajetInModal.id_trajet,
+  id_hor_loc: this.selectedHorLoc.id_hor_loc,
+  id_hor: this.selectedHoraire.id_hor,
+  id_loc: this.selectedHorLoc.id_loc || this.selectedHorLoc.localite?.id_loc, // ✅ AJOUT
+  heure: this.selectedHoraire.heure,
+  date_reserv: this.selectedDate,
+  passager_nom: this.selectedTypePassager?.value === "autre" ? this.nom_pass : "Moi",
+  passager_prenom: this.selectedTypePassager?.value === "autre" ? this.prenom_pass : "",
+  passager_tel: this.selectedTypePassager?.value === "autre" ? this.tel_pass : "",
+  passenger_type: this.selectedTypePassager?.value === "autre" ? "autre" : "moi",
+  type_voyage: this.selectedTypeVoyage?.value || "aller",
+  mode_paiement: this.selectedModePaiement?.value,
+  numero_transfert: this.numeroTransfert,
+  code_otp: this.codeOtp,
+  prix: this.prixSelectionne || 0,
+  billet: this.selectedTypeVoyage?.value || "aller",
+};
+
 
     // 4️⃣ Appel API pour enregistrer la réservation
     const res = await axios.post("/reservationclientss", payload);

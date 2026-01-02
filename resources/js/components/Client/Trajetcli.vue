@@ -208,7 +208,7 @@
                 </div>
 
                 <!-- Prix -->
-               <div class="mb-3" v-if="selectedPrixOption">
+               <div class="mb-3" v-if="selectedVoyageType">
   <label class="form-label fw-semibold">
     <i class="fas fa-money-bill me-2 text-success"></i> Prix
   </label>
@@ -237,7 +237,14 @@
                 <!-- Date -->
                 <div class="mb-3">
                   <label class="form-label fw-semibold"> <i class="fas fa-calendar text-success"></i> Date</label>
-                  <input type="date" v-model="date" class="form-control" />
+                  <input @blur="v$.date.$touch()" type="date" v-model="date" class="form-control" @change="verifierDatetrajet"  />
+                   <div v-if="dateError" :class="['mt-1', 'small', dateErrorClass]">
+                      <i :class="dateErrorIcon"></i>
+                      {{ dateError }}
+                    </div>
+                     <div v-if="this.v$.date.$error">
+          <span v-if="this.v$.date.required.$invalid" class="text-danger">Ce Champ est Obligatoire</span>
+      </div>
                 </div>
 
                 <!-- Type de passager -->
@@ -253,6 +260,7 @@
                     track-by="value"
                     placeholder="Sélectionner le type de passager"
                     :multiple="false"
+
                   />
                 </div>
 
@@ -421,6 +429,9 @@ import Multiselect from 'vue-multiselect';
 import {required}   from '@vuelidate/validators';
 import useVuelidate from '@vuelidate/core';
 import { toast } from 'vue3-toastify';
+import { jsPDF } from 'jspdf'
+import { autoTable } from 'jspdf-autotable';
+import moment from 'moment';
 
 export default {
 setup() {
@@ -432,6 +443,7 @@ setup() {
 
   data() {
     return {
+      moment:moment,
       trajets: [],
       currentPage: 1,
       itemsPerPage: 6,
@@ -467,6 +479,8 @@ setup() {
     codeOtp: '',
     loadingPrix: false,
     prixSelectionne: null,
+    dateError: "",  // 🟡 message d’erreur lié à la date
+    dateErrorType: "", // "success" | "warning" | "error"
 
 
     }
@@ -497,7 +511,21 @@ setup() {
     formattedTrajet() {
       if (!this.selectedTrajet) return "";
       return `${this.selectedTrajet.trajet.depart_trajet} → ${this.selectedTrajet.trajet.arrive_trajet}`;
-    }
+    },
+     dateErrorClass() {
+    return {
+      "text-success": this.dateErrorType === "success",
+      "text-warning": this.dateErrorType === "warning",
+      "text-danger": this.dateErrorType === "error",
+    };
+  },
+
+  dateErrorIcon() {
+    if (this.dateErrorType === "success") return "fas fa-check-circle me-1";
+    if (this.dateErrorType === "warning") return "fas fa-exclamation-triangle me-1";
+    if (this.dateErrorType === "error") return "fas fa-times-circle me-1";
+    return "";
+  }
   },
 
   validations(){
@@ -505,7 +533,8 @@ setup() {
       selectedLocalites:{required},
       selectedCompagnies:{required},
       selectedHoraire:{required},
-      selectedVoyageType:{required}
+      selectedVoyageType:{required},
+      date:{required}
     }
   },
 
@@ -589,6 +618,11 @@ setup() {
         this.loadingUser = false;
       }
     },
+     formatHeure(heure) {
+      if (!heure) return '';
+      const parts = heure.split(':');
+      return `${parts[0]}h${parts[1]}`;
+    },
     // Quand une compagnie est sélectionnée
   onCompagnieChange(compagnie) {
     if (!compagnie || !this.selectedTrajet) {
@@ -631,24 +665,6 @@ async onHoraireSelect(horaire) {
 
 ,
 
-updatePrix() {
-  if (!this.horloc || !this.selectedVoyageType) return
-
-  this.selectedPrixOption =
-    this.selectedVoyageType.id === 'aller'
-      ? this.horloc.prix_aller + ' FCFA'
-      : this.horloc.prix_aller_retour + ' FCFA'
-},
-// onTypeBilletSelect(type) {
-//   if (!this.horloc) return
-
-//   this.prixSelectionne =
-//     type.id === 'aller'
-//       ? this.horloc.prix_aller
-//       : this.horloc.prix_aller_retour
-
-//   this.selectedPrixOption = this.prixSelectionne + ' FCFA'
-// }
 onTypeBilletSelect(type) {
   if (!this.horloc) return;
 
@@ -659,85 +675,78 @@ onTypeBilletSelect(type) {
     : this.horloc.prix_aller_retour;
 
   this.selectedPrixOption = this.prixSelectionne + ' FCFA';
-}
-
-
-, 
+}, 
 
 async enregistrerReservation() {
-  // 🔒 Vérification minimale
-  if (
-    !this.selectedTrajet ||
-    !this.selectedLocalites ||
-    !this.selectedCompagnies ||
-    !this.selectedHoraire ||
-    !this.selectedVoyageType ||
-    !this.date ||
-    !this.selectedModePaiement
-  ) {
-    alert('Veuillez remplir tous les champs obligatoires')
-    return
+  // Lancer la validation async
+  const isValid = await this.v$.$validate();
+
+  if (!isValid) {
+    toast.error("Veuillez remplir tous les champs obligatoires");
+    return;
   }
 
   try {
-    // 1️⃣ Vérification de disponibilité
-    // await axios.post('/check-disponibilite', {
-    //   id_hor: this.selectedHoraire.id_hor,
-    //   date_voyage: this.date,
-    //   heure: this.selectedHoraire.heure,
-    // })
+    const response = await axios.post("/check-disponibilitetrajet", {
+      id_hor: this.selectedHoraire.id_hor,
+      date_reserv: this.date,
+      heure: this.selectedHoraire.heure,
+    });
 
-    // 2️⃣ Payload conforme au backend Laravel
     const payload = {
-  id_trajet: this.selectedTrajet.trajet.id_trajet,
-  id_loc: this.selectedLocalites.id_hor_loc, // ✅ LA solution
-  id_comp: this.selectedCompagnies.id_comp,
-  id_hor: this.selectedHoraire.id_hor,
-  type_billet: this.selectedVoyageType.id,
-  prix: this.prixSelectionne,
-  date_voyage: this.date,
-  type_passager: this.choix.value,
-  nom: this.choix.value === 'autre' ? this.nom : null,
-  prenom: this.choix.value === 'autre' ? this.prenom : null,
-  tel: this.choix.value === 'autre' ? this.tel : null,
-  heure: this.selectedHoraire.heure,
-  mode_paiement: this.selectedModePaiement.value,
-  numero_transfert: this.numeroTransfert ?? null,
-  code_otp: this.codeOtp ?? null,
-}
+      id_trajet: this.selectedTrajet.trajet.id_trajet,
+      id_loc: this.selectedLocalites.id_hor_loc,
+      id_comp: this.selectedCompagnies.id_comp,
+      id_hor: this.selectedHoraire.id_hor,
+      type_billet: this.selectedVoyageType.id,
+      prix: this.prixSelectionne,
+      date_voyage: this.date,
+      type_passager: this.choix.value,
+      nom: this.choix.value === 'autre' ? this.nom : null,
+      prenom: this.choix.value === 'autre' ? this.prenom : null,
+      tel: this.choix.value === 'autre' ? this.tel : null,
+      heure: this.selectedHoraire.heure,
+      mode_paiement: this.selectedModePaiement.value,
+      numero_transfert: this.numeroTransfert ?? null,
+      code_otp: this.codeOtp ?? null,
+    };
 
+    const res = await axios.post('/reservationtrajetscliensts', payload);
 
-    // 3️⃣ Envoi réservation
-    const res = await axios.post('/reservationtrajetscliensts', payload)
-
-      if (!res.data || !res.data.id_reserv) {
+    if (!res.data?.id_reserv) {
       toast.error("Impossible de récupérer l'identifiant de réservation pour l'impression.");
       return;
     }
 
     const id_reserv = res.data.id_reserv;
     toast.success(res.data.message || "Réservation enregistrée avec succès !");
-     // 🔄 Reset formulaire
-    this.resetReservation()
 
-    // ❌ Fermeture modal Bootstrap
-    const modalEl = document.getElementById('reservationtrajetmodal')
-    const modal = bootstrap.Modal.getInstance(modalEl)
-    modal?.hide()
-
-    // 🔹 Appel direct à l'impression
-    await this.imprimer(id_reserv);
-
-   
+    // 🔹 Fermer le modal de manière sûre
+    const modalEl = document.getElementById('reservationtrajetmodal');
+    if (modalEl) {
+      const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+      modalEl.addEventListener('hidden.bs.modal', async () => {
+        await this.imprimer(id_reserv);
+      }, { once: true });
+      modal.hide();
+    } else {
+      await this.imprimer(id_reserv);
+    }
 
   } catch (error) {
-    console.error(error.response?.data || error)
-    alert(
-      error.response?.data?.message ||
-      'Erreur lors de la réservation ❌'
-    )
+  console.error(error.response?.data || error);
+  toast.error(error.response?.data?.message || "Erreur lors de la réservation! ❌");
+
+  // 🔹 Fermer le modal même en cas d'erreur
+  const modalEl = document.getElementById('reservationtrajetmodal');
+  if (modalEl) {
+    const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+    modal.hide();
   }
-},
+}
+
+}
+,
 
 async imprimer(id_reserv) {
   const loadImageToBase64 = url =>
@@ -814,7 +823,7 @@ async imprimer(id_reserv) {
     doc.text("RÉSERVATION ET COMPAGNIE", 6, z + 5);
     doc.setFontSize(9);
     doc.text(`Date: ${dateReserv}`, 6, z + 10);
-    doc.text(`Heure: ${res.horaire.heure}`, 45, z + 10);
+    doc.text(`Heure: ${res.horaire.heure}`, 45, z + 10);;
     doc.text(`Trajet: ${res.horaire?.trajet?.depart_trajet || ""} - ${res.horaire?.trajet?.arrive_trajet || ""}`, 6, z + 14);
     doc.text(`Localité: ${res.local?.nom_loc || ""}`, 45, z + 14);
     doc.text(`Compagnie: ${res.horaire?.bus?.compagnie?.nom_comp || ""}`, 6, z + 18);
@@ -871,7 +880,43 @@ async imprimer(id_reserv) {
     console.error("Erreur lors de l'impression:", error);
     alert("Erreur lors de l'impression.");
   }
+},
+async verifierDatetrajet() {
+  // Reset message
+  this.dateError = "";
+  this.dateErrorType = "";
+
+  if (!this.selectedHoraire) {
+    this.dateError = "Veuillez d’abord sélectionner une heure";
+    this.dateErrorType = "warning";
+    return;
+  }
+
+  if (!this.date) {
+    this.dateError = "Veuillez sélectionner une date";
+    this.dateErrorType = "warning";
+    return;
+  }
+
+  try {
+    const response = await axios.post("/check-disponibilitetrajet", {
+      id_hor: this.selectedHoraire.id_hor,
+      date_reserv: this.date,
+      heure: this.selectedHoraire.heure,
+    });
+
+    this.dateError = "Place disponible ✔";
+    this.dateErrorType = "success";
+
+  } catch (error) {
+    this.dateError =
+      error.response?.data?.message ||
+      "Erreur lors de la vérification";
+    this.dateErrorType = "error";
+  }
 }
+,
+  
   },
 
 

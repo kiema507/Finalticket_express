@@ -21,6 +21,9 @@ use App\Http\Controllers\Client\C_Traitementclient;
 
 use App\Http\Controllers\Auth\C_Auth;
 
+use App\Http\Controllers\MoovMoneyController;
+use App\Http\Controllers\SankMoneyController;
+
 Route::post('/connexion',[C_Auth::class,'authentifier']);
 Route::post('/motpasseoublier',[C_Auth::class,'envoye']);
 Route::post('/verifier_token', [C_Auth::class,'validertoken']);
@@ -48,10 +51,17 @@ Route::get('/horloc/by-trajet/{id_trajet}', [C_Accueiilclient::class, 'byTrajet'
 Route::get('/horlocs/{id_trajet}', [C_Accueiilclient::class, 'getHorlocs']);
 Route::get('/totaltrajet', [C_Accueiilclient::class,'totaltrajetclient']);
 Route::get('/totalcompagnies', [C_Accueiilclient::class,'totalcompagnieclient']);
-Route::get('/reservclientaccueilles/{id_trajet}',[C_Accueiilclient::class,'rechercher']);
+Route::get('/reservclientaccueilles/{id_trajet}', [C_Accueiilclient::class, 'rechercher']);
+
 
 
 Route::post('/moov/transfer', [MoovMoneyController::class, 'transfer']);
+Route::prefix('sankmoney')->group(function () {
+    Route::post('/init', [SankMoneyController::class, 'init']);
+    Route::post('/confirm', [SankMoneyController::class, 'confirm']);
+    Route::get('/balance', [SankMoneyController::class, 'balance']);
+    Route::get('/transactions', [SankMoneyController::class, 'transactions']);
+});
 
 
 Route::middleware(['is_login'])->group(function(){
@@ -71,12 +81,10 @@ Route::middleware(['is_login'])->group(function(){
     Route::get('/horairetrajets', [C_Traitementclient::class, 'obtenirhoraire']);
     Route::get('/horlocclients', [C_Traitementclient::class, 'getPrix']);
     Route::post('/reservationtrajetscliensts',[C_Traitementclient::class,'store']);
-    Route::get('/listerreservatrajet', [C_Traitementclient::class,'impritrajet']);
+    Route::get('/listerreservatrajet/{id_reserv}', [C_Traitementclient::class,'impritrajet']);
+    Route::get('/heures-par-localite', [C_Traitementclient::class, 'heuresParLocalite']);
+    Route::post('/check-disponibilitetrajet',[C_Traitementclient::class,'datetrajet']);
 
-
-
-    // reservation trajet
-  
     Route::get('/compagnies-par-trajet-localite/{id_trajet}/{id_loc}',[C_Traitementclient::class, 'compagniesParTrajetLocalite']);
 });
 

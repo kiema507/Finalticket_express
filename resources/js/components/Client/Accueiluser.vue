@@ -12,133 +12,136 @@
   </section>
 
   <!-- HERO SLIDER -->
-  <section class="hero p-0">
-    <div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="5000">
-      <div class="carousel-inner">
-        <div class="carousel-item active">
-          <div class="hero-slide" style="background-image:url('/bootstrap/img/slide3.jpeg')"></div>
-        </div>
-        <div class="carousel-item">
-          <div class="hero-slide" style="background-image:url('/bootstrap/img/trajets.jpeg')"></div>
-        </div>
-        <div class="carousel-item">
-          <div class="hero-slide" style="background-image:url('/bootstrap/img/slide1.jpeg')"></div>
-        </div>
+ <section class="hero p-0">
+   <div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="5000">
+    <div class="carousel-inner">
+
+      <div class="carousel-item active">
+        <div class="hero-slide hero-bg" style="background-image:url('/bootstrap/img/slide3.jpeg')"></div>
+      </div>
+      <div class="carousel-item">
+        <div class="hero-slide hero-bg" style="background-image:url('/bootstrap/img/trajets.jpeg')"></div>
+      </div>
+      <div class="carousel-item">
+        <div class="hero-slide hero-bg" style="background-image:url('/bootstrap/img/slide1.jpeg')"></div>
       </div>
     </div>
+  </div>
 
-    <!-- CONTENU PAR-DESSUS -->
-    <div class="hero-content">
-      <div class="container text-center">
-        <span class="badge rounded-pill text-bg-warning mb-3">Réservez en ligne 24h/24</span>
+  <div class="hero-content">
+    <div class="container text-center">
+      <span class="badge rounded-pill text-bg-warning mb-3">Réservez en ligne 24h/24</span>
 
-        <h1>
-          Voyagez à travers le <span>Burkina Faso</span><br>
-          en toute sérénité
-        </h1>
+      <h1>
+        Voyagez à travers le <span>Burkina Faso</span><br>
+        en toute sérénité
+      </h1>
+      <p class="hero-texts mt-3">
+        Réservez vos billets de bus en toute simplicité.<br>
+        Profitez de trajets confortables,<br> de tarifs accessibles
+        et d’un service fiable, partout et à tout moment.
+      </p>
 
-        <p class="hero-texts mt-3">
-          Réservez vos billets de bus en quelques clics.
-          Des trajets confortables, des prix abordables et un service fiable.
-        </p>
-
-        <!-- FORMULAIRE -->
-        <div class="container-fluid">
-          <div class="row justify-content-center mt-5">
-            <div class="col-12">
-              <div class="card shadow border-0 search-card w-100">
-                <div class="card-body p-4">
-                  <div class="row g-3 align-items-end">
-                    <!-- TRAJET -->
-                    <div class="col-12 col-md-10">
-                      <label class="form-label fw-semibold">Trajet</label>
-                      <multiselect
-                        v-model="ajoutercli.id_trajet"
-                        :options="trajets"
-                        :custom-label="trajet => `${trajet.depart_trajet}↔${trajet.arrive_trajet}:${trajet.distance} Km`"
-                        :searchable="true"
-                        :close-on-select="true"
-                        placeholder="Sélectionner le trajet ici"
-                        :append-to-body="true"
-                      />
-                    </div>
-
-                    <!-- BOUTON -->
-                    <div class="col-12 col-md-2 d-grid mt-2 mt-md-0">
-                      <button class="btn btn-orange" @click="rechercher">
-                        <i class="fa fa-search me-2"></i> Rechercher
-                      </button>
-                    </div>
+      <!-- FORMULAIRE -->
+      <div class="container-fluid">
+        <div class="row justify-content-center mt-5">
+          <div class="col-12">
+            <div class="card shadow border-0 search-card w-100">
+              <div class="card-body p-4">
+                <div class="row g-3 align-items-end">
+                  <div class="col-12 col-md-10">
+                    <label class="form-label fw-semibold">Trajet</label>
+                    <multiselect
+                      v-model="ajoutercli.id_trajet"
+                      :options="trajets"
+                      :custom-label="trajet => `${trajet.depart_trajet} ↔ ${trajet.arrive_trajet} : ${trajet.distance} Km`"
+                      placeholder="Sélectionner le trajet ici"
+                      :append-to-body="true"
+                    />
                   </div>
+
+                  <div class="col-12 col-md-2 d-grid mt-2 mt-md-0">
+                    <button class="btn btn-orange" @click="rechercher">
+                      <i class="fa fa-search me-2"></i> Rechercher
+                    </button>
+                  </div>
+
                 </div>
               </div>
             </div>
           </div>
         </div>
-
-        <!-- TABLEAU RESULTATS -->
-        <div v-if="resultats.length" class="row justify-content-center mt-5">
-          <div class="col-12">
-            <div class="table-responsive">
-              <table class="table table-bordered table-striped">
-                <thead class="table-dark">
-                  <tr>
-                    <th>#</th>
-                    <th>Compagnie</th>
-                    <th>Départ</th>
-                    <th>Arrivée</th>
-                    <th>Localité</th>
-                    <th>Heure</th>
-                    <th>Prix</th>
-                    <th>Réserver</th>
-                  </tr>
-                </thead>
-                <tbody>
-                 <tr v-for="(res, index) in resultats" :key="index">
-  <td>{{ index + 1 }}</td>
-  <td>{{ res.compagnie }}</td>
-  <td>{{ res.depart_trajet }}</td>
-  <td>{{ res.arrive_trajet }}</td>
-  <td class="p-0">
-    <div class="table-responsive">
-      <table class="table table-sm table-bordered mb-0 text-center align-middle">
-        <thead class="table-success small text-white bg-success">
-          <tr>
-            <th>#</th>
-            <th>Localité</th>
-            <th>Aller</th>
-            <th>Retour</th>
-            <th>Dist.</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="loc in res.localites" :key="loc.id_hor_loc" class="small text-nowrap">
-            <td>{{ loc.ordre_loc }}</td>
-            <td>{{ loc.nom_loc }}</td>
-            <td>{{ loc.prix_aller }} FCFA</td>
-            <td>{{ loc.prix_aller_retour }} FCFA</td>
-            <td>{{ loc.distance }} km</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </td>
-  <td>{{ res.heure }}</td>
-  <td>{{ res.prix }} FCFA</td>
-  <td>
-    <button class="btn btn-success btn-sm" @click="reserver(res)">Réserver</button>
-  </td>
-</tr>
-
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
       </div>
+
+     <!-- TABLEAU RESULTATS -->
+
     </div>
-  </section>
+  </div>
+</section>
+
+<section>
+  <div v-if="resultats.length" class="row justify-content-center mt-5 g-3">
+
+    <template v-for="(res, index) in resultats" :key="index">
+
+      <!-- Carte pour chaque trajet -->
+      <div class="col-12 col-md-6 col-lg-4">
+        <div class="card shadow-sm h-100">
+
+          <div class="card-body">
+
+            <h5 class="card-title text-primary fw-bold">
+              {{ res.depart_trajet }} ↔ {{ res.arrive_trajet }}
+            </h5>
+
+            <p class="card-text mb-2">
+              <span class="fw-semibold">Compagnie:</span> {{ res.compagnie }}
+            </p>
+
+            <p class="card-text mb-2">
+              <span class="fw-semibold">Heures:</span>
+              <span class="badge bg-light text-dark">
+                {{ res.heure }}
+              </span>
+            </p>
+
+            <!-- Bouton Collapse pour localités -->
+            <button class="btn btn-sm btn-outline-success w-100"
+                    data-bs-toggle="collapse"
+                    :data-bs-target="'#loc-card-'+index">
+              <i class="fa fa-map-marker-alt me-1"></i> Localités
+            </button>
+
+            <!-- Localités déroulantes -->
+            <div class="collapse mt-2" :id="'loc-card-'+index">
+              <ul class="list-group list-group-flush">
+                <li class="list-group-item py-2" v-for="loc in res.localites" :key="loc.id_hor_loc">
+                  <div class="fw-semibold">{{ loc.nom_loc }}</div>
+                  <small>
+                    Aller: {{ loc.prix_aller }} FCFA<br>
+                    Retour: {{ loc.prix_aller_retour }} FCFA<br>
+                    Dist: {{ loc.distance }} km
+                  </small>
+                </li>
+              </ul>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+    </template>
+
+  </div>
+
+  <!-- Message si pas de résultats -->
+  <div v-else class="mt-4 text-center text-muted">
+    Aucun résultat à afficher.
+  </div>
+</section>
+
+
 
   <!-- Stats Section -->
   <section class="stats-section py-5 bg-light">
@@ -168,6 +171,7 @@
 import Navbarcli from './templatecli/Navbarcli.vue';
 import Footercli from './templatecli/Footercli.vue';
 import Multiselect from 'vue-multiselect';
+import { toast } from 'vue3-toastify';
 
 export default {
   name: 'Header',
@@ -186,9 +190,46 @@ export default {
         { icon: 'fa-solid fa-bus', value: '0+', label: 'Compagnies qualifiées' },
         { icon: 'fa-solid fa-users', value: '0+', label: 'utilisateurs' },
         { icon: 'fa-solid fa-smile', value: '100%', label: 'Clients satisfaits' }
-      ]
+      ],
+      currentPage: 1,        // page courante
+      perPage: 5,  
     };
   },
+  computed: {
+  paginatedResults() {
+    const start = (this.currentPage - 1) * this.perPage;
+    const end = start + this.perPage;
+    return this.resultats.slice(start, end);
+  },
+
+  totalPages() {
+    return Math.ceil(this.resultats.length / this.perPage);
+  },
+    // groupedResults() {
+    //   const groups = {};
+
+    //   this.resultats.forEach(item => {
+    //     const key = `${item.depart_trajet}↔${item.arrive_trajet}`;
+
+    //     if (!groups[key]) {
+    //       groups[key] = {
+    //         compagnie: item.compagnie,
+    //         depart_trajet: item.depart_trajet,
+    //         arrive_trajet: item.arrive_trajet,
+    //         localites: item.localites,
+    //         heures: []
+    //       };
+    //     }
+
+    //     if (!groups[key].heures.includes(item.heure)) {
+    //       groups[key].heures.push(item.heure);
+    //     }
+    //   });
+
+    //   return Object.values(groups);
+    // },
+  
+},
   methods: {
     async affichertrajetclients() {
       try {
@@ -245,28 +286,29 @@ export default {
 async rechercher() {
   if (!this.ajoutercli.id_trajet) return;
 
+  // ➤ EXTRAIT L’ID DU TRAJET
+  const idTrajet =
+    this.ajoutercli.id_trajet.id_trajet ??
+    this.ajoutercli.id_trajet.id ?? 
+    this.ajoutercli.id_trajet; // fallback si c’est déjà un nombre
+
+
   try {
-    const response = await this.callapi(
-      'get',
-      `/reservclientaccueilles/${this.ajoutercli.id_trajet}`
-    );
+    const response = await axios.get(`/reservclientaccueilles/${idTrajet}`);
 
-    let data = [];
-    if (Array.isArray(response.data.data)) {
-      data = response.data.data;
-    } else if (Array.isArray(response.data)) {
-      data = response.data;
-    } else {
-      console.error("Format API inattendu :", response.data);
+    this.resultats = Array.isArray(response.data.data) ? response.data.data : [];
+
+    if (this.resultats.length === 0) {
+      toast.info("Aucun horaire trouvé pour ce trajet");
     }
-
-    this.resultats = data;
-
   } catch (error) {
     console.error("Erreur API :", error);
+    toast.error("Erreur lors de la récupération des horaires");
     this.resultats = [];
   }
 }
+
+
 ,
 
 
@@ -288,19 +330,69 @@ async rechercher() {
 </script>
 
 <style>
+
+  .carousel-inner::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.search-card {
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+
+
+
+
 .hero-content h1,
 .hero-content p {
   color: #0e0a01;
 }
 
 .hero-texts {
-  font-size: 1.15rem;
-  line-height: 1.8;
-  color: #86102d !important;
-  max-width: 700px;
+  font-size: 1.3rem;
+  line-height: 1.9;
+  color: #2b1d00;
+  max-width: 720px;
   margin: 0 auto;
   font-weight: 400;
+  letter-spacing: 0.4px;
+  opacity: 0.9;
 }
+
+
+
+.hero-texts::after {
+  content: "";
+  display: block;
+  width: 60px;
+  height: 3px;
+  background: linear-gradient(90deg, #198754, #28a745);
+  margin: 18px auto 0;
+  border-radius: 5px;
+}
+
+
+.hero-texts {
+  animation: fadeUp 0.8s ease-out;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
 
 .multiselect__content {
   max-height: 300px;
@@ -335,6 +427,30 @@ async rechercher() {
   0% { transform: translateX(0); }
   100% { transform: translateX(-100%); }
 }
+
+.table-hover tbody tr:hover {
+  background-color: #f6fff9;
+}
+
+.locality-table th {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.locality-table td {
+  font-size: 0.85rem;
+}
+
+.badge {
+  font-size: 0.8rem;
+}
+
+.btn-outline-success {
+  --bs-btn-hover-bg: #198754;
+  --bs-btn-hover-color: #fff;
+}
+
+
 </style>
 
 <style src="vue-multiselect/dist/vue-multiselect.css"></style>

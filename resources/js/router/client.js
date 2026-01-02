@@ -9,6 +9,7 @@ import Login from "../components/Auth/Login.vue";  // Page connexion à créer s
 import Trajetcli from "../components/Client/Trajetcli.vue";
 import Condition from "../components/Client/Condition.vue";
 import Politique from "../components/Client/Politique.vue";
+import Fonctionnement from "../components/Client/Fonctionnement.vue";
 
 
 
@@ -71,6 +72,12 @@ const routes = [
       path:'/politique',
       name:'client.politique',
       component:Politique
+    },
+
+    {
+      path:'/fonctionnement',
+      name:'client.fonctionnement',
+      component:Fonctionnement
     }
 
    

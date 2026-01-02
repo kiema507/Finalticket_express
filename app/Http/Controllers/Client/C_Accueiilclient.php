@@ -222,124 +222,40 @@ $horlocs = M_Hor_loc::whereHas('horaire', function($q) use ($id_trajet) { $q->wh
     return response()->json($horlocs);
 }
 
-
 public function rechercher($id_trajet)
 {
-    // Récupère les horaires correspondant au trajet
     $horaires = M_Horaire::with([
+        'trajet',                  // 🔹 Ajouté ici
         'bus.compagnie',
-        'horlocs.localite',
-        'trajet'
+        'horlocs.localite'
     ])
     ->where('id_trajet', $id_trajet)
     ->get();
 
-    // Si absence de résultats
-    if ($horaires->isEmpty()) {
-        return response()->json([
-            'data' => [],
-            'message' => 'Aucun horaire trouvé pour ce trajet'
-        ]);
-    }
+    $resultats = [];
 
-    // Transformer les horaires au format attendu par ton frontend
-    $resultats = $horaires->map(function($h) {
-        // Map les localités depuis horlocs
-        $localites = $h->horlocs->map(function($hl, $index) {
-            return [
-                'id_hor_loc' => $hl->id_hor_loc,
-                'ordre_loc' => $index + 1,
-                'nom_loc' => $hl->localite->nom_loc,
-                // Si pas de prix dans horloc, tu peux calculer ici
-                'prix_aller' => $hl->prix_aller ?? 0,
-                'prix_aller_retour' => $hl->prix_aller_retour ?? 0,
-                'distance' => $hl->distance,
-            ];
-        });
-
-        return [
+    foreach ($horaires as $h) {
+        $resultats[] = [
             'compagnie' => optional($h->bus->compagnie)->nom_comp,
             'depart_trajet' => optional($h->trajet)->depart_trajet,
             'arrive_trajet' => optional($h->trajet)->arrive_trajet,
             'heure' => $h->heure,
-            // Ici tu peux calculer un prix global ou individuel
             'prix' => $h->horlocs->first()->prix_aller ?? 0,
-            'localites' => $localites,
+            'localites' => $h->horlocs->map(function ($hl) {
+                return [
+                    'id_hor_loc' => $hl->id_hor_loc,
+                    'ordre_loc' => $hl->ordre_loc,
+                    'nom_loc' => optional($hl->localite)->nom_loc,
+                    'prix_aller' => $hl->prix_aller,
+                    'prix_aller_retour' => $hl->prix_aller_retour,
+                    'distance' => $hl->distance,
+                ];
+            })->toArray(),
         ];
-    })
-    ->values(); // Assure des index numériques dans le JSON
+    }
 
     return response()->json(['data' => $resultats]);
 }
-
-
-
-// public function rechercher( $id_trajet)
-// {
-//     // Récupérer les horaires avec les relations nécessaires
-//     $horaires = M_Horaire::with(['bus.compagnie', 'horlocs.localite', 'trajet'])
-//         ->where('id_trajet', $id_trajet)
-//         ->get();
-
-//     // Transformer les horaires en format attendu
-//     $resultats = $horaires->map(function($h) {
-//         $localites = $h->horlocs->map(function($hl, $index) {
-//             return [
-//                 'id_hor_loc' => $hl->id_hor_loc,
-//                 'ordre_loc' => $index + 1,
-//                 'nom_loc' => $hl->localite->nom_loc,
-//                 'prix_aller' => $hl->prix_aller,
-//                 'prix_aller_retour' => $hl->prix_aller_retour,
-//                 'distance' => $hl->distance
-//             ];
-//         })->toArray(); // <-- converti en tableau
-
-//         return [
-//             'compagnie' => $h->bus->compagnie->nom_comp,
-//             'depart_trajet' => $h->trajet->depart_trajet ?? '',
-//             'arrive_trajet' => $h->trajet->arrive_trajet ?? '',
-//             'heure' => $h->heure,
-//             'prix' => $h->horlocs->first()->prix_aller ?? 0,
-//             'localites' => $localites
-//         ];
-//     })->toArray(); // <-- converti en tableau
-
-// //    return response()->json($resultats);
-
-
-// //  $trajets = M_Horaire::where('id_trajet', $id_trajet)
-// //         ->with(['horaires.bus.compagnie', 'horaires.horloc.localite'])
-// //         ->get();
-
-// //     $resultats = $trajets->map(function($trajet) {
-// //         return $trajet->horaires->map(function($horaire) use ($trajet) {
-// //             return [
-// //                 'compagnie' => $horaire->bus->compagnie->nom_comp,
-// //                 'depart_trajet' => $trajet->depart_trajet,
-// //                 'arrive_trajet' => $trajet->arrive_trajet,
-// //                 'heure' => $horaire->heure ?? $horaire->id_hor,
-// //                 'prix' => round($horaire->horloc->sum('distance') * 0.5, 2),
-// //                 'localites' => $horaire->horloc->map(function($hl, $index) {
-// //                     return [
-// //                         'id_hor_loc' => $hl->id_hor_loc,
-// //                         'ordre_loc' => $index + 1,
-// //                         'nom_loc' => $hl->localite->nom_loc,
-// //                         'prix_aller' => round($hl->distance * 0.5, 2),
-// //                         'prix_aller_retour' => round($hl->distance * 0.5 * 2, 2),
-// //                         'distance' => $hl->distance,
-// //                     ];
-// //                 }),
-// //             ];
-// //         });
-// //     })->flatten(1); // Aplatit les horaires pour correspondre à un seul niveau
-
-//     // dd($resultats);
-
-//    return response()->json(['data' => $resultats]);
-
-// }
-
-
 
 
 

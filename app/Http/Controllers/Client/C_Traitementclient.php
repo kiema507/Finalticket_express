@@ -79,7 +79,7 @@ public function enregistrerReservation(Request $request)
         'code_otp' => 'required|string',
         'prix' => 'required|numeric',
         'billet' => 'required|in:aller,aller_retour',
-         'id_loc'        => 'required|exists:localites,id_loc',
+        'id_loc'        => 'required|exists:localites,id_loc',
     ]);
 
     try {
@@ -155,6 +155,7 @@ public function enregistrerReservation(Request $request)
         $paiement = M_Paiement::create([
             'id_reserv' => $reservation->id_reserv,
             'montant_paie' => $data['prix'],
+            'date_paie'     => now()->toDateString(),
             'mode_paie' => $data['mode_paiement'],
             'num_paie' => $data['numero_transfert'],
             'code_paie' => $data['code_otp'],
@@ -203,11 +204,13 @@ public function enregistrerReservation(Request $request)
         ]);
 
         // --- 1. Calcul des points ---
-$pointsGagnes = floor($validated['prix'] / 1000); // 1 point pour 1000 FCFA
+// --- 1. Calcul des points ---
+$pointsGagnes = floor($data['prix'] / 1000); // 1 point pour 1000 FCFA
 $typePoint     = 'Gain';
-$datePoint     = now()->toDateString(); // format Y‑m‑d
+$datePoint     = now()->toDateString();
 $id_util       = session()->get('id_util');
 $id_reserv     = $reservation->id_reserv;
+
 
 // Vérifier qu’on a bien un utilisateur et une réservation
 if (!$id_util || !$id_reserv) {
@@ -483,7 +486,7 @@ public function reservationclients(Request $request)
     $paiement = M_Paiement::create([
         'id_reserv'    => $reservation->id_reserv,
         'montant_paie' => $validated['prix'],
-        'date_paie'    => date('Y/m/d'),
+        'date_paie'     => now()->toDateString(),
         'mode_paie'    => $validated['paiement']['mode'],
         'num_paie'     => $validated['paiement']['numero'],
         'code_paie'    => $validated['paiement']['code_otp'],
@@ -880,6 +883,7 @@ public function store(Request $request)  {
         $paiement = M_Paiement::create([
             'id_reserv' => $reservation->id_reserv,
             'montant_paie' => $data['prix'],
+            'date_paie'  => now()->toDateString(),
             'mode_paie' => $data['mode_paiement'],
             'num_paie' => $data['numero_transfert'],
             'code_paie' => $data['code_otp'],
@@ -998,6 +1002,79 @@ public function impritrajet($id)  {
     ])->findOrFail($id);
 
     return response()->json($reservation);
+}
+
+
+public function heuresParLocalite(Request $request)
+{
+    $request->validate([
+        'id_loc'    => 'required|integer',
+        'id_comp'   => 'required|integer',
+        'id_trajet' => 'required|integer',
+    ]);
+
+    $heures = DB::table('horloc')
+        ->join('horaires', 'horloc.id_hor', '=', 'horaires.id_hor')
+        ->join('bus', 'horaires.id_bus', '=', 'bus.id_bus')
+        ->where('horloc.id_loc', $request->id_loc)
+        ->where('bus.id_comp', $request->id_comp)
+        ->where('horaires.id_trajet', $request->id_trajet)
+        ->select(
+            'horaires.id_hor',
+            'horaires.heure',
+            'horloc.prix_aller',
+            'horloc.prix_aller_retour'
+        )
+        ->orderBy('horaires.heure')
+        ->get();
+
+    return response()->json($heures);
+}
+
+
+public function datetrajet(Request $request)
+{
+    try {
+        $idHor = $request->id_hor;
+        $dateReserv = $request->date_reserv;
+        $heure = $request->heure;
+
+        $date = Carbon::parse($dateReserv)->startOfDay();
+        if ($date->lt(Carbon::today())) {
+            throw new \Exception('La date sélectionnée est déjà passée.');
+        }
+
+        $dateHeure = Carbon::createFromFormat(
+            'Y-m-d H:i',
+            "{$dateReserv} " . substr($heure, 0, 5)
+        );
+
+        if ($dateHeure->isPast()) {
+            throw new \Exception("L'heure sélectionnée est déjà passée.");
+        }
+
+        $horaire = M_Horaire::with('bus')->findOrFail($idHor);
+        $limite = $horaire->bus->limite;
+
+        $nb = M_Reservation::where('id_hor', $idHor)
+            ->where('date_reserv', $dateReserv)
+            ->count();
+
+        if ($nb >= $limite) {
+            throw new \Exception('Toutes les places sont déjà réservées.');
+        }
+
+        return response()->json([
+            'disponible' => true,
+            'places_restantes' => $limite - $nb,
+        ]);
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'disponible' => false,
+            'message' => $e->getMessage(),
+        ], 422);
+    }
 }
 
 

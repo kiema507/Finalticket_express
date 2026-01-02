@@ -24,7 +24,7 @@
       <div class="col-lg-3 col-md-6">
   <h6 class="fw-semibold mb-3">Liens rapides</h6>
   <ul class="list-unstyled footer-links">
-    <li><a href="#">Réserver un billet</a></li>
+    <li><router-link :to="{ name:'client.fonctionnement'}">Fonctionnement</router-link></li>
     <li>
       <router-link :to="{ name:'client.trajet'}" class="nav-link">Nos destinations</router-link>
     </li>
@@ -68,10 +68,9 @@
     <hr class="border-secondary my-4">
 
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-center pb-3">
-      <p class="mb-2 mb-md-0 small">&#169;&nbsp; {{ new Date().getFullYear() }}Ticket Express. Tous droits réservés.</p>
+      <p class="mb-2 mb-md-0 small">&#169;&nbsp; {{ new Date().getFullYear() }} Ticket Express. Tous droits réservés.</p>
      <p class="mb-0 small">
       Paiements sécurisés via : 
-      <i class="fas fa-money-bill text-orange"></i> Espèces & 
       <i class="fas fa-phone text-orange"></i> Mobile Money 
     </p>
 
