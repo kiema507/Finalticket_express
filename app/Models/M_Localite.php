@@ -6,10 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class M_Localite extends Model
 {
-     protected $table='localites';
+        protected $table='localites';
         protected $primaryKey='id_loc';
-        protected $fillable=['id_trajet','nom_loc','ordre_loc'];
-        public $timestamp=true;
+        protected $fillable=['id_trajet','nom_loc','ordre_loc','created_at','updated_at'];
+        public $timestamps = true; // pluriel "timestamps"
 
         /**
          * Get the trajet that owns the M_Localite

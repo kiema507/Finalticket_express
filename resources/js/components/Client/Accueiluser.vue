@@ -50,15 +50,23 @@
               <div class="card-body p-4">
                 <div class="row g-3 align-items-end">
                   <div class="col-12 col-md-10">
-                    <label class="form-label fw-semibold">Trajet</label>
-                    <multiselect
-                      v-model="ajoutercli.id_trajet"
-                      :options="trajets"
-                      :custom-label="trajet => `${trajet.depart_trajet} ↔ ${trajet.arrive_trajet} : ${trajet.distance} Km`"
-                      placeholder="Sélectionner le trajet ici"
-                      :append-to-body="true"
-                    />
-                  </div>
+  <label class="form-label fw-semibold">Trajet</label>
+  <multiselect
+    v-model="ajoutercli.id_trajet"
+    :options="trajets"
+    :track-by="'id'" 
+    :custom-label="trajet => `${trajet.depart_trajet} ↔ ${trajet.arrive_trajet} : ${trajet.distance} Km`"
+    placeholder="Sélectionner le trajet ici"
+    :append-to-body="true"
+    @blur="v$.ajoutercli.id_trajet.$touch()"
+  />
+  <div v-if="v$.ajoutercli.id_trajet.$error">
+    <span v-if="v$.ajoutercli.id_trajet.required.$invalid" class="text-danger">
+      Ce champ est obligatoire
+    </span>
+  </div>
+</div>
+
 
                   <div class="col-12 col-md-2 d-grid mt-2 mt-md-0">
                     <button class="btn btn-orange" @click="rechercher">
@@ -172,10 +180,17 @@ import Navbarcli from './templatecli/Navbarcli.vue';
 import Footercli from './templatecli/Footercli.vue';
 import Multiselect from 'vue-multiselect';
 import { toast } from 'vue3-toastify';
+import {required}   from '@vuelidate/validators';
+import useVuelidate from '@vuelidate/core';
 
 export default {
   name: 'Header',
   components: { Navbarcli, Footercli, Multiselect },
+  setup(){
+    return{
+        v$: useVuelidate()
+    }
+  },
   data() {
     return {
       trajets: [],
@@ -229,6 +244,14 @@ export default {
     //   return Object.values(groups);
     // },
   
+},
+
+validations(){
+  return {
+    ajoutercli:{
+      id_trajet:{required}
+    }
+  }
 },
   methods: {
     async affichertrajetclients() {
@@ -284,19 +307,30 @@ export default {
       }
     },
 async rechercher() {
-  if (!this.ajoutercli.id_trajet) return;
+  // ➤ Vérifie que le trajet est sélectionné et que l'ID est valide
+  if (
+    !this.ajoutercli.id_trajet ||
+    (!this.ajoutercli.id_trajet.id_trajet &&
+      !this.ajoutercli.id_trajet.id &&
+      typeof this.ajoutercli.id_trajet !== "number")
+  ) {
+    toast.warning("Veuillez sélectionner un trajet avant de rechercher");
+    return;
+  }
 
   // ➤ EXTRAIT L’ID DU TRAJET
   const idTrajet =
     this.ajoutercli.id_trajet.id_trajet ??
-    this.ajoutercli.id_trajet.id ?? 
+    this.ajoutercli.id_trajet.id ??
     this.ajoutercli.id_trajet; // fallback si c’est déjà un nombre
-
 
   try {
     const response = await axios.get(`/reservclientaccueilles/${idTrajet}`);
 
-    this.resultats = Array.isArray(response.data.data) ? response.data.data : [];
+    // ➤ Assure-toi que les résultats sont un tableau
+    this.resultats = Array.isArray(response.data.data)
+      ? response.data.data
+      : [];
 
     if (this.resultats.length === 0) {
       toast.info("Aucun horaire trouvé pour ce trajet");

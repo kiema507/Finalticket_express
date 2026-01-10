@@ -76,7 +76,7 @@ export default {
           toc: 'Sommaire',
           updated: 'Dernière mise à jour : Juin 2025',
           sections: [
-            { title: 'Présentation de l’entreprise', content: `<p><strong>TICKET EXPRESS</strong> est un groupe basé au Burkina Faso, spécialisé dans le transport de personnes et dans les solutions de réservation et billetterie.</p>` },
+            { title: 'Présentation de l’entreprise', content: `<p><strong>TICKET EXPRESS</strong> est un groupe pluridisciplinaire basé au Burkina Faso, réunissant des ingénieurs informatiques, des économistes et des communicants. Nous développons une plateforme de réservation et de billetterie en ligne adaptée aux besoins du marché local et régional.</p>`},
             { title: 'Accès aux services', content: `<p>Les services sont accessibles via le site, l’application mobile ou tout autre canal fourni par l’entreprise. Certains services peuvent nécessiter un compte utilisateur.</p>` },
             { title: 'Réservation et billetterie', content: `<p>Les réservations peuvent être effectuées en ligne ou physiquement. Une fois la réservation confirmée et le paiement effectué, le billet est valide et personnel.</p>` },
             { title: 'Paiement', content: `<p>Les paiements peuvent être réalisés par les moyens proposés (espèces, mobile money, etc.). Toute transaction confirmée est réputée acceptée par le client.</p>` },
@@ -94,7 +94,7 @@ export default {
           toc: 'Table of Contents',
           updated: 'Last updated: June 2025',
           sections: [
-            { title: 'Company Overview', content: `<p><strong>TICKET EXPRESS</strong> is a group based in Burkina Faso, specializing in passenger transport and ticketing/reservation solutions.</p>` },
+            { title: 'Company Overview',content: `<p><strong>TICKET EXPRESS</strong> is a multidisciplinary group based in Burkina Faso, bringing together software engineers, economists, and communication specialists. We develop an online booking and ticketing platform tailored to the needs of the local and regional markets.</p>`},
             { title: 'Access to Services', content: `<p>Services are accessible via the website, mobile app, or any other channel provided by the company. Some services may require a user account.</p>` },
             { title: 'Booking and Ticketing', content: `<p>Bookings can be made online or physically. Once confirmed and paid, tickets are valid and personal.</p>` },
             { title: 'Payment', content: `<p>Payments can be made through available methods (cash, mobile money, etc.). Any confirmed transaction is considered accepted by the client.</p>` },

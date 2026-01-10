@@ -57,7 +57,7 @@ public function paiement()
 
     public function local()
     {
-        return $this->belongsTo(M_localite::class, 'id_loc', 'id_loc');
+        return $this->belongsTo(M_Localite::class, 'id_loc', 'id_loc');
     }
 
 }

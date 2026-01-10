@@ -107,7 +107,7 @@
         <form>
           <div class="mb-3">
             <label>Role de l'utilisateur <span class="text-danger">*</span></label>
-            <multiselect  v-model="ajouterrole.role" :options="['Administrateur','Utilisateur']"  :searchable="true" :close-on-select="true" :show-labels="true" @blur="v$.ajouterrole.role.$touch()" placeholder="Choisissez le rôle ici" class="mb-3"/>
+            <multiselect   v-model="ajouterrole.role" :options="['Administrateur','Utilisateur']"  :searchable="true" :close-on-select="true" :show-labels="true" @blur="v$.ajouterrole.role.$touch()" placeholder="Choisissez le rôle ici" class="mb-3"/>
              <div v-if="this.v$.ajouterrole.role.$error">
                 <span v-if="this.v$.ajouterrole.role.required.$invalid" class="text-danger">Ce Champ est Obligatoire</span>
              </div>

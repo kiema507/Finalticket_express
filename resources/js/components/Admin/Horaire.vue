@@ -231,11 +231,17 @@
                     <small class="text-danger" v-if="v$.form.limite.$error && v$.form.limite.required.$invalid">Ce champ est requis</small>
                   </div>
 
-                  <div class="col-12">
+                  <div class="col-8">
                     <label class="form-label">Compagnie</label>
                     <multiselect v-model="selectedCompagnie" :options="compagnies" label="nom_comp" track-by="id_comp" placeholder="Sélectionnez une compagnie" :clear-on-select="false" :close-on-select="true" @blur="v$.selectedCompagnie.$touch()" />
                     <small class="text-danger" v-if="v$.selectedCompagnie.$error && v$.selectedCompagnie.required.$invalid">Ce champ est requis</small>
                   </div>
+
+                  <div class="col-4">
+                    <label class="form-label" >Type de car</label>
+                     <multiselect   :options="['VIP','Ordinaire']"  :searchable="true" :close-on-select="true" :show-labels="true"  placeholder="Choisissez le rôle ici" class="mb-3"/>
+                  </div>
+
                 </div>
               </div>
             </div>
