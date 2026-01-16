@@ -54,15 +54,7 @@ Route::get('/totalcompagnies', [C_Accueiilclient::class,'totalcompagnieclient'])
 Route::get('/reservclientaccueilles/{id_trajet}', [C_Accueiilclient::class, 'rechercher']);
 
 
-
-Route::post('/moov/transfer', [MoovMoneyController::class, 'transfer']);
-Route::prefix('sankmoney')->group(function () {
-    Route::post('/init', [SankMoneyController::class, 'init']);
-    Route::post('/confirm', [SankMoneyController::class, 'confirm']);
-    Route::get('/balance', [SankMoneyController::class, 'balance']);
-    Route::get('/transactions', [SankMoneyController::class, 'transactions']);
-});
-
+// Les routes Moov et SankMoney sont maintenant dans routes/api.php
 
 Route::middleware(['is_login'])->group(function(){
     // Route::post('/verifier_dateclients', [C_Traitementclient::class,'verifierDateclient']);
